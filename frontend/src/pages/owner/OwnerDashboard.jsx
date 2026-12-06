@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Star, Store, Users } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import SortableTable from '../../components/SortableTable';
 import { StarDisplay } from '../../components/StarRating';
@@ -25,7 +24,7 @@ export default function OwnerDashboard() {
       const result = await getOwnerDashboard({ sortBy, sortOrder });
       setData(result);
     } catch (err) {
-      setError(extractApiError(err, 'Failed to load store owner dashboard.'));
+      setError(extractApiError(err, 'Failed to load dashboard.'));
     } finally {
       setLoading(false);
     }
@@ -41,19 +40,9 @@ export default function OwnerDashboard() {
   };
 
   const columns = [
-    {
-      key: 'userName',
-      label: 'User Name',
-      sortable: true,
-      render: (row) => <span className="font-medium text-slate-900">{row.userName}</span>,
-    },
+    { key: 'userName', label: 'User Name', sortable: true },
     { key: 'userEmail', label: 'Email', sortable: true },
-    {
-      key: 'userAddress',
-      label: 'Address',
-      sortable: true,
-      cellClassName: 'max-w-xs truncate',
-    },
+    { key: 'userAddress', label: 'Address', sortable: true },
     ...(data.stores.length > 1
       ? [{ key: 'storeName', label: 'Store', sortable: true }]
       : []),
@@ -65,97 +54,61 @@ export default function OwnerDashboard() {
     },
     {
       key: 'updatedAt',
-      label: 'Submitted',
+      label: 'Date',
       sortable: true,
-      render: (row) => <span className="text-xs text-slate-500">{formatDate(row.updatedAt)}</span>,
+      render: (row) => formatDate(row.updatedAt),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div>
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">Store Owner Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Track your store&apos;s average rating and view customer submissions
-          </p>
-        </div>
-
-        {error && (
-          <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
-          </div>
-        )}
-
-        <div className="mb-8 grid gap-6 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-500">Average Store Rating</p>
-                <div className="mt-3">
-                  {loading ? (
-                    <span className="text-2xl font-bold text-slate-400">—</span>
-                  ) : data.averageRating != null ? (
-                    <div className="flex items-center gap-2">
-                      <span className="text-4xl font-bold text-slate-900">
-                        {Number(data.averageRating).toFixed(1)}
-                      </span>
-                      <span className="text-sm text-slate-400">/ 5.0</span>
-                    </div>
-                  ) : (
-                    <span className="text-sm font-medium text-slate-400">No ratings yet</span>
-                  )}
-                </div>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                <Star className="h-6 w-6 fill-amber-400 text-amber-500" />
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-500">Total Ratings Received</p>
-                <p className="mt-2 text-4xl font-bold text-slate-900">
-                  {loading ? '—' : data.totalRatings}
-                </p>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                <Users className="h-6 w-6" />
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div className="min-w-0 pr-2">
-                <p className="text-sm font-medium text-slate-500">Registered Store(s)</p>
-                {loading ? (
-                  <p className="mt-2 text-xl font-bold text-slate-400">—</p>
-                ) : data.stores.length === 0 ? (
-                  <p className="mt-2 text-sm text-slate-400">No stores assigned yet</p>
-                ) : (
-                  <ul className="mt-2 space-y-1">
-                    {data.stores.map((store) => (
-                      <li key={store.id} className="truncate text-sm font-semibold text-slate-900">
-                        {store.name}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                <Store className="h-6 w-6" />
-              </div>
-            </div>
+      <div className="page-container">
+        <div className="page-header">
+          <div>
+            <h1>Store Owner Dashboard</h1>
+            <p className="page-subtitle">Average rating and users who rated your store</p>
           </div>
         </div>
 
-        <div className="mb-3">
-          <h2 className="text-lg font-semibold text-slate-900">Users Who Submitted Ratings</h2>
+        {error && <div className="alert-error">{error}</div>}
+
+        <div className="stats-grid">
+          <div className="stat-card">
+            <h3>Average Rating</h3>
+            <p className="stat-value">
+              {loading
+                ? '...'
+                : data.averageRating != null
+                ? `${Number(data.averageRating).toFixed(1)} / 5`
+                : 'No ratings'}
+            </p>
+          </div>
+
+          <div className="stat-card">
+            <h3>Total Ratings</h3>
+            <p className="stat-value">{loading ? '...' : data.totalRatings}</p>
+          </div>
+
+          <div className="stat-card">
+            <h3>Your Store(s)</h3>
+            {loading ? (
+              <p className="stat-value">...</p>
+            ) : data.stores.length === 0 ? (
+              <p style={{ color: '#777', margin: 0 }}>No stores assigned</p>
+            ) : (
+              <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '14px' }}>
+                {data.stores.map((store) => (
+                  <li key={store.id} style={{ fontWeight: 'bold' }}>
+                    {store.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
+
+        <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>Users Who Submitted Ratings</h2>
 
         <SortableTable
           columns={columns}
@@ -164,9 +117,9 @@ export default function OwnerDashboard() {
           sortOrder={sortOrder}
           onSort={handleSort}
           loading={loading}
-          emptyMessage="No users have submitted ratings for your store yet."
+          emptyMessage="No ratings submitted for your store yet."
         />
-      </main>
+      </div>
     </div>
   );
 }

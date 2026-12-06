@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, Plus, RotateCcw, Search } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import SortableTable from '../../components/SortableTable';
 import Modal from '../../components/Modal';
@@ -36,14 +35,12 @@ export default function AdminUsersPage() {
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
 
-  // Add User Modal state
   const [addOpen, setAddOpen] = useState(false);
   const [form, setForm] = useState(INITIAL_USER_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // User Details Modal state
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -137,59 +134,40 @@ export default function AdminUsersPage() {
   };
 
   const columns = [
-    {
-      key: 'name',
-      label: 'Name',
-      sortable: true,
-      render: (row) => <span className="font-medium text-slate-900">{row.name}</span>,
-    },
+    { key: 'name', label: 'Name', sortable: true },
     { key: 'email', label: 'Email', sortable: true },
-    {
-      key: 'address',
-      label: 'Address',
-      sortable: true,
-      cellClassName: 'max-w-xs truncate',
-    },
+    { key: 'address', label: 'Address', sortable: true },
     {
       key: 'role',
       label: 'Role',
       sortable: true,
       render: (row) => (
-        <span
-          className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getRoleBadgeClass(
-            row.role
-          )}`}
-        >
-          {getRoleLabel(row.role)}
-        </span>
+        <span className={getRoleBadgeClass(row.role)}>{getRoleLabel(row.role)}</span>
       ),
     },
     {
       key: 'actions',
-      label: 'Details',
+      label: 'Actions',
       render: (row) => (
         <button
           type="button"
           onClick={() => handleOpenDetails(row.id)}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+          className="btn btn-secondary btn-sm"
         >
-          <Eye className="h-3.5 w-3.5" />
-          <span>View</span>
+          View Details
         </button>
       ),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div>
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="page-container">
+        <div className="page-header">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Users Management</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Filter, sort, inspect details, and add Normal, Admin, or Store Owner accounts
-            </p>
+            <h1>Users</h1>
+            <p className="page-subtitle">Manage and filter platform users</p>
           </div>
           <button
             type="button"
@@ -199,72 +177,55 @@ export default function AdminUsersPage() {
               setSubmitError('');
               setAddOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 cursor-pointer"
+            className="btn btn-primary"
           >
-            <Plus className="h-4 w-4" />
-            <span>Add New User</span>
+            + Add User
           </button>
         </div>
 
-        <form
-          onSubmit={handleApplyFilters}
-          className="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5"
-        >
+        <form onSubmit={handleApplyFilters} className="filter-bar">
           <input
             type="text"
+            className="form-control"
             value={filters.name}
             onChange={(e) => setFilters({ ...filters, name: e.target.value })}
             placeholder="Filter by Name"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
           />
           <input
             type="text"
+            className="form-control"
             value={filters.email}
             onChange={(e) => setFilters({ ...filters, email: e.target.value })}
             placeholder="Filter by Email"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
           />
           <input
             type="text"
+            className="form-control"
             value={filters.address}
             onChange={(e) => setFilters({ ...filters, address: e.target.value })}
             placeholder="Filter by Address"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
           />
           <select
+            className="form-control"
             value={filters.role}
             onChange={(e) => setFilters({ ...filters, role: e.target.value })}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
           >
             <option value="">All Roles</option>
             <option value={ROLES.NORMAL_USER}>Normal User</option>
             <option value={ROLES.SYSTEM_ADMIN}>System Admin</option>
             <option value={ROLES.STORE_OWNER}>Store Owner</option>
           </select>
-          <div className="flex items-center gap-2">
-            <button
-              type="submit"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 cursor-pointer"
-            >
-              <Search className="h-4 w-4" />
-              <span>Filter</span>
+          <div className="filter-actions">
+            <button type="submit" className="btn btn-primary">
+              Search
             </button>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-100 cursor-pointer"
-              title="Reset Filters"
-            >
-              <RotateCcw className="h-4 w-4" />
+            <button type="button" onClick={handleResetFilters} className="btn btn-secondary">
+              Reset
             </button>
           </div>
         </form>
 
-        {error && (
-          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
-          </div>
-        )}
+        {error && <div className="alert-error">{error}</div>}
 
         <SortableTable
           columns={columns}
@@ -273,78 +234,73 @@ export default function AdminUsersPage() {
           sortOrder={sortOrder}
           onSort={handleSort}
           loading={loading}
-          emptyMessage="No users match the selected filters."
+          emptyMessage="No users found."
         />
-      </main>
+      </div>
 
-      {/* Add User Modal */}
       <Modal isOpen={addOpen} onClose={() => setAddOpen(false)} title="Add New User">
-        {submitError && (
-          <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-            {submitError}
-          </div>
-        )}
-        <form onSubmit={handleCreateUser} className="space-y-4" noValidate>
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <label className="text-sm font-medium text-slate-700">Name</label>
-              <span className="text-xs text-slate-400">{form.name.trim().length}/60 (min 20)</span>
+        {submitError && <div className="alert-error">{submitError}</div>}
+        <form onSubmit={handleCreateUser} noValidate>
+          <div className="form-group">
+            <div className="label-row">
+              <label>Name</label>
+              <span className="char-count">{form.name.trim().length}/60 (min 20)</span>
             </div>
             <input
               type="text"
+              className="form-control"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="20 to 60 characters"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
             />
-            {formErrors.name && <p className="mt-1 text-xs text-rose-600">{formErrors.name}</p>}
+            {formErrors.name && <div className="error-text">{formErrors.name}</div>}
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>
+          <div className="form-group">
+            <label>Email</label>
             <input
               type="email"
+              className="form-control"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="user@example.com"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
             />
-            {formErrors.email && <p className="mt-1 text-xs text-rose-600">{formErrors.email}</p>}
+            {formErrors.email && <div className="error-text">{formErrors.email}</div>}
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Password</label>
+          <div className="form-group">
+            <label>Password</label>
             <input
               type="password"
+              className="form-control"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="8-16 chars, 1 uppercase & 1 special char"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+              placeholder="8-16 chars, 1 uppercase, 1 special char"
             />
-            {formErrors.password && <p className="mt-1 text-xs text-rose-600">{formErrors.password}</p>}
+            {formErrors.password && <div className="error-text">{formErrors.password}</div>}
           </div>
 
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <label className="text-sm font-medium text-slate-700">Address</label>
-              <span className="text-xs text-slate-400">{form.address.trim().length}/400</span>
+          <div className="form-group">
+            <div className="label-row">
+              <label>Address</label>
+              <span className="char-count">{form.address.trim().length}/400</span>
             </div>
             <textarea
               rows={2}
+              className="form-control"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               placeholder="Max 400 characters"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
             />
-            {formErrors.address && <p className="mt-1 text-xs text-rose-600">{formErrors.address}</p>}
+            {formErrors.address && <div className="error-text">{formErrors.address}</div>}
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Role</label>
+          <div className="form-group">
+            <label>Role</label>
             <select
+              className="form-control"
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
             >
               <option value={ROLES.NORMAL_USER}>Normal User</option>
               <option value={ROLES.SYSTEM_ADMIN}>System Admin</option>
@@ -352,77 +308,62 @@ export default function AdminUsersPage() {
             </select>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setAddOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
+          <div className="modal-footer">
+            <button type="button" onClick={() => setAddOpen(false)} className="btn btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
-            >
-              {submitting ? 'Creating...' : 'Create User'}
+            <button type="submit" disabled={submitting} className="btn btn-primary">
+              {submitting ? 'Saving...' : 'Create User'}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* User Details Modal */}
       <Modal isOpen={detailsOpen} onClose={() => setDetailsOpen(false)} title="User Details">
         {detailsLoading ? (
-          <div className="py-8 text-center text-sm text-slate-500">Loading details...</div>
+          <div className="loading-center">Loading details...</div>
         ) : selectedUser?.error ? (
-          <div className="rounded-lg bg-rose-50 p-4 text-sm text-rose-700">{selectedUser.error}</div>
+          <div className="alert-error">{selectedUser.error}</div>
         ) : selectedUser ? (
-          <div className="space-y-4 text-sm">
-            <div>
-              <p className="text-xs font-medium uppercase text-slate-400">Name</p>
-              <p className="mt-0.5 font-semibold text-slate-900">{selectedUser.name}</p>
+          <div>
+            <div className="detail-row">
+              <span className="detail-label">Name</span>
+              {selectedUser.name}
             </div>
-            <div>
-              <p className="text-xs font-medium uppercase text-slate-400">Email</p>
-              <p className="mt-0.5 text-slate-700">{selectedUser.email}</p>
+            <div className="detail-row">
+              <span className="detail-label">Email</span>
+              {selectedUser.email}
             </div>
-            <div>
-              <p className="text-xs font-medium uppercase text-slate-400">Address</p>
-              <p className="mt-0.5 text-slate-700">{selectedUser.address}</p>
+            <div className="detail-row">
+              <span className="detail-label">Address</span>
+              {selectedUser.address}
             </div>
-            <div>
-              <p className="text-xs font-medium uppercase text-slate-400">Role</p>
-              <span
-                className={`mt-1 inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getRoleBadgeClass(
-                  selectedUser.role
-                )}`}
-              >
+            <div className="detail-row">
+              <span className="detail-label">Role</span>
+              <span className={getRoleBadgeClass(selectedUser.role)}>
                 {getRoleLabel(selectedUser.role)}
               </span>
             </div>
 
             {selectedUser.role === ROLES.STORE_OWNER && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                  Store Owner Rating
-                </p>
-                <div className="mt-2">
-                  <StarDisplay
-                    value={selectedUser.rating}
-                    count={selectedUser.totalRatings}
-                    emptyText="No ratings submitted yet"
-                  />
-                </div>
+              <div className="sub-box" style={{ marginTop: '14px' }}>
+                <p className="sub-box-title">Store Owner Rating</p>
+                <StarDisplay
+                  value={selectedUser.rating}
+                  count={selectedUser.totalRatings}
+                  emptyText="No ratings yet"
+                />
                 {selectedUser.stores?.length > 0 && (
-                  <div className="mt-3 space-y-1.5 border-t border-amber-200/80 pt-3">
-                    <p className="text-xs font-medium text-amber-900">Owned Stores:</p>
-                    {selectedUser.stores.map((store) => (
-                      <div key={store.id} className="flex items-center justify-between text-xs text-slate-700">
-                        <span className="font-medium">{store.name}</span>
-                        <StarDisplay value={store.averageRating} count={store.totalRatings} />
-                      </div>
-                    ))}
+                  <div style={{ marginTop: '10px', fontSize: '13px' }}>
+                    <strong>Owned Stores:</strong>
+                    <ul style={{ margin: '6px 0 0 18px', padding: 0 }}>
+                      {selectedUser.stores.map((store) => (
+                        <li key={store.id}>
+                          {store.name} -{' '}
+                          <StarDisplay value={store.averageRating} count={store.totalRatings} />
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
               </div>

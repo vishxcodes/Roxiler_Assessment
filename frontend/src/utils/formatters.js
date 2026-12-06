@@ -20,13 +20,13 @@ export function getRoleLabel(role) {
 export function getRoleBadgeClass(role) {
   switch (role) {
     case ROLES.SYSTEM_ADMIN:
-      return 'bg-purple-100 text-purple-800 border-purple-200';
+      return 'badge badge-admin';
     case ROLES.STORE_OWNER:
-      return 'bg-amber-100 text-amber-800 border-amber-200';
+      return 'badge badge-owner';
     case ROLES.NORMAL_USER:
-      return 'bg-sky-100 text-sky-800 border-sky-200';
+      return 'badge badge-user';
     default:
-      return 'bg-slate-100 text-slate-800 border-slate-200';
+      return 'badge';
   }
 }
 
@@ -43,12 +43,8 @@ export function getDefaultRouteForRole(role) {
 }
 
 export function formatDate(dateString) {
-  if (!dateString) return '—';
-  return new Date(dateString).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  if (!dateString) return '-';
+  return new Date(dateString).toLocaleDateString();
 }
 
 export function extractApiError(err, fallback = 'Something went wrong. Please try again.') {

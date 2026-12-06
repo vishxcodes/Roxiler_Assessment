@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, RotateCcw, Search } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import SortableTable from '../../components/SortableTable';
 import Modal from '../../components/Modal';
@@ -18,7 +17,7 @@ const INITIAL_STORE_FORM = {
   name: '',
   email: '',
   address: '',
-  ownerMode: 'new', // 'new' | 'existing'
+  ownerMode: 'new',
   ownerId: '',
   ownerName: '',
   ownerEmail: '',
@@ -65,10 +64,14 @@ export default function AdminStoresPage() {
 
   const loadStoreOwners = useCallback(async () => {
     try {
-      const owners = await getAdminUsers({ role: ROLES.STORE_OWNER, sortBy: 'name', sortOrder: 'asc' });
+      const owners = await getAdminUsers({
+        role: ROLES.STORE_OWNER,
+        sortBy: 'name',
+        sortOrder: 'asc',
+      });
       setStoreOwners(owners);
     } catch {
-      // Handled silently; existing mode will show empty list if needed
+      // ignore silently
     }
   }, []);
 
@@ -150,19 +153,9 @@ export default function AdminStoresPage() {
   };
 
   const columns = [
-    {
-      key: 'name',
-      label: 'Name',
-      sortable: true,
-      render: (row) => <span className="font-medium text-slate-900">{row.name}</span>,
-    },
+    { key: 'name', label: 'Name', sortable: true },
     { key: 'email', label: 'Email', sortable: true },
-    {
-      key: 'address',
-      label: 'Address',
-      sortable: true,
-      cellClassName: 'max-w-xs truncate',
-    },
+    { key: 'address', label: 'Address', sortable: true },
     {
       key: 'rating',
       label: 'Rating',
@@ -172,22 +165,18 @@ export default function AdminStoresPage() {
     {
       key: 'owner',
       label: 'Owner',
-      render: (row) => (
-        <span className="text-xs text-slate-600">{row.owner?.name || '—'}</span>
-      ),
+      render: (row) => row.owner?.name || '-',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div>
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="page-container">
+        <div className="page-header">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Stores Management</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              View registered stores, filter or sort listings, and onboard new stores
-            </p>
+            <h1>Stores</h1>
+            <p className="page-subtitle">View and add registered stores</p>
           </div>
           <button
             type="button"
@@ -197,62 +186,45 @@ export default function AdminStoresPage() {
               setSubmitError('');
               setAddOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 cursor-pointer"
+            className="btn btn-primary"
           >
-            <Plus className="h-4 w-4" />
-            <span>Add New Store</span>
+            + Add Store
           </button>
         </div>
 
-        <form
-          onSubmit={handleApplyFilters}
-          className="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
-        >
+        <form onSubmit={handleApplyFilters} className="filter-bar">
           <input
             type="text"
+            className="form-control"
             value={filters.name}
             onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-            placeholder="Filter by Store Name"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+            placeholder="Filter by Name"
           />
           <input
             type="text"
+            className="form-control"
             value={filters.email}
             onChange={(e) => setFilters({ ...filters, email: e.target.value })}
-            placeholder="Filter by Store Email"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+            placeholder="Filter by Email"
           />
           <input
             type="text"
+            className="form-control"
             value={filters.address}
             onChange={(e) => setFilters({ ...filters, address: e.target.value })}
             placeholder="Filter by Address"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
           />
-          <div className="flex items-center gap-2">
-            <button
-              type="submit"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 cursor-pointer"
-            >
-              <Search className="h-4 w-4" />
-              <span>Filter</span>
+          <div className="filter-actions">
+            <button type="submit" className="btn btn-primary">
+              Search
             </button>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-100 cursor-pointer"
-              title="Reset Filters"
-            >
-              <RotateCcw className="h-4 w-4" />
+            <button type="button" onClick={handleResetFilters} className="btn btn-secondary">
+              Reset
             </button>
           </div>
         </form>
 
-        {error && (
-          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
-          </div>
-        )}
+        {error && <div className="alert-error">{error}</div>}
 
         <SortableTable
           columns={columns}
@@ -261,194 +233,159 @@ export default function AdminStoresPage() {
           sortOrder={sortOrder}
           onSort={handleSort}
           loading={loading}
-          emptyMessage="No stores match the selected filters."
+          emptyMessage="No stores found."
         />
-      </main>
+      </div>
 
-      {/* Add Store Modal */}
-      <Modal
-        isOpen={addOpen}
-        onClose={() => setAddOpen(false)}
-        title="Add New Store"
-        maxWidth="max-w-xl"
-      >
-        {submitError && (
-          <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-            {submitError}
-          </div>
-        )}
-        <form onSubmit={handleCreateStore} className="space-y-4" noValidate>
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Store Information
-            </p>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Store Name</label>
+      <Modal isOpen={addOpen} onClose={() => setAddOpen(false)} title="Add New Store">
+        {submitError && <div className="alert-error">{submitError}</div>}
+        <form onSubmit={handleCreateStore} noValidate>
+          <div className="sub-box">
+            <p className="sub-box-title">Store Details</p>
+
+            <div className="form-group">
+              <label>Store Name</label>
               <input
                 type="text"
+                className="form-control"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="2 to 60 characters"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
               />
-              {formErrors.name && <p className="mt-1 text-xs text-rose-600">{formErrors.name}</p>}
+              {formErrors.name && <div className="error-text">{formErrors.name}</div>}
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Store Email</label>
+            <div className="form-group">
+              <label>Store Email</label>
               <input
                 type="email"
+                className="form-control"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="contact@store.com"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                placeholder="store@example.com"
               />
-              {formErrors.email && <p className="mt-1 text-xs text-rose-600">{formErrors.email}</p>}
+              {formErrors.email && <div className="error-text">{formErrors.email}</div>}
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Store Address</label>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label>Store Address</label>
               <textarea
                 rows={2}
+                className="form-control"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
                 placeholder="Max 400 characters"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
               />
-              {formErrors.address && <p className="mt-1 text-xs text-rose-600">{formErrors.address}</p>}
+              {formErrors.address && <div className="error-text">{formErrors.address}</div>}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Store Owner Assignment
-              </p>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-medium">
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, ownerMode: 'new' })}
-                  className={`rounded-md px-2.5 py-1 cursor-pointer ${
-                    form.ownerMode === 'new' ? 'bg-indigo-600 text-white' : 'text-slate-600'
-                  }`}
-                >
-                  Create New Owner
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, ownerMode: 'existing' })}
-                  className={`rounded-md px-2.5 py-1 cursor-pointer ${
-                    form.ownerMode === 'existing' ? 'bg-indigo-600 text-white' : 'text-slate-600'
-                  }`}
-                >
-                  Existing Owner
-                </button>
-              </div>
+          <div className="sub-box">
+            <p className="sub-box-title">Store Owner</p>
+            <div style={{ display: 'flex', gap: '12px', marginBottom: '12px', fontSize: '14px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <input
+                  type="radio"
+                  name="ownerMode"
+                  checked={form.ownerMode === 'new'}
+                  onChange={() => setForm({ ...form, ownerMode: 'new' })}
+                />
+                Create New Owner
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <input
+                  type="radio"
+                  name="ownerMode"
+                  checked={form.ownerMode === 'existing'}
+                  onChange={() => setForm({ ...form, ownerMode: 'existing' })}
+                />
+                Select Existing Owner
+              </label>
             </div>
 
             {form.ownerMode === 'existing' ? (
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Select Store Owner
-                </label>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label>Existing Store Owner</label>
                 <select
+                  className="form-control"
                   value={form.ownerId}
                   onChange={(e) => setForm({ ...form, ownerId: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
                 >
-                  <option value="">-- Choose a Store Owner --</option>
+                  <option value="">-- Select Store Owner --</option>
                   {storeOwners.map((owner) => (
                     <option key={owner.id} value={owner.id}>
                       {owner.name} ({owner.email})
                     </option>
                   ))}
                 </select>
-                {formErrors.ownerId && <p className="mt-1 text-xs text-rose-600">{formErrors.ownerId}</p>}
+                {formErrors.ownerId && <div className="error-text">{formErrors.ownerId}</div>}
               </div>
             ) : (
-              <div className="space-y-3">
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label className="text-sm font-medium text-slate-700">Owner Name</label>
-                    <span className="text-xs text-slate-400">
-                      {form.ownerName.trim().length}/60 (min 20)
-                    </span>
+              <div>
+                <div className="form-group">
+                  <div className="label-row">
+                    <label>Owner Name</label>
+                    <span className="char-count">{form.ownerName.trim().length}/60 (min 20)</span>
                   </div>
                   <input
                     type="text"
+                    className="form-control"
                     value={form.ownerName}
                     onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
                     placeholder="20 to 60 characters"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
                   />
-                  {formErrors.ownerName && (
-                    <p className="mt-1 text-xs text-rose-600">{formErrors.ownerName}</p>
-                  )}
+                  {formErrors.ownerName && <div className="error-text">{formErrors.ownerName}</div>}
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Owner Email</label>
+                <div className="form-group">
+                  <label>Owner Email</label>
                   <input
                     type="email"
+                    className="form-control"
                     value={form.ownerEmail}
                     onChange={(e) => setForm({ ...form, ownerEmail: e.target.value })}
                     placeholder="owner@example.com"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
                   />
-                  {formErrors.ownerEmail && (
-                    <p className="mt-1 text-xs text-rose-600">{formErrors.ownerEmail}</p>
-                  )}
+                  {formErrors.ownerEmail && <div className="error-text">{formErrors.ownerEmail}</div>}
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Owner Password
-                  </label>
+                <div className="form-group">
+                  <label>Owner Password</label>
                   <input
                     type="password"
+                    className="form-control"
                     value={form.ownerPassword}
                     onChange={(e) => setForm({ ...form, ownerPassword: e.target.value })}
-                    placeholder="8-16 chars, 1 uppercase & 1 special char"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                    placeholder="8-16 chars, 1 uppercase, 1 special char"
                   />
                   {formErrors.ownerPassword && (
-                    <p className="mt-1 text-xs text-rose-600">{formErrors.ownerPassword}</p>
+                    <div className="error-text">{formErrors.ownerPassword}</div>
                   )}
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Owner Address
-                  </label>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label>Owner Address</label>
                   <textarea
                     rows={2}
+                    className="form-control"
                     value={form.ownerAddress}
                     onChange={(e) => setForm({ ...form, ownerAddress: e.target.value })}
                     placeholder="Max 400 characters"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
                   />
                   {formErrors.ownerAddress && (
-                    <p className="mt-1 text-xs text-rose-600">{formErrors.ownerAddress}</p>
+                    <div className="error-text">{formErrors.ownerAddress}</div>
                   )}
                 </div>
               </div>
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setAddOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
+          <div className="modal-footer">
+            <button type="button" onClick={() => setAddOpen(false)} className="btn btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
-            >
-              {submitting ? 'Creating...' : 'Create Store'}
+            <button type="submit" disabled={submitting} className="btn btn-primary">
+              {submitting ? 'Saving...' : 'Create Store'}
             </button>
           </div>
         </form>
